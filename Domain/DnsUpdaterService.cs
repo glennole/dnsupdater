@@ -23,7 +23,7 @@ public class DnsUpdaterService : IDnsUpdaterService
         _logger.LogInformation("Current public IP: {ip}", currentIp);
         if (_previousIp == currentIp)
         {
-            _logger.LogInformation("Current public IP is the same as previous one");
+            _logger.LogInformation("Current public IP is the same as last time. Skipping update.");
             return;
         }
         _previousIp = currentIp;

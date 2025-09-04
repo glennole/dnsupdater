@@ -8,15 +8,20 @@ public class Worker : BackgroundService
 {
     private readonly ILogger<Worker> _logger;
     private readonly IDnsUpdaterService _dnsUpdaterService;
+    private readonly IConfiguration _configuration;
     
-    public Worker(ILogger<Worker> logger, IDnsUpdaterService dnsUpdaterService)
+    public Worker(ILogger<Worker> logger, IDnsUpdaterService dnsUpdaterService, IConfiguration configuration)
     {
         _logger = logger;
         _dnsUpdaterService = dnsUpdaterService;
+        _configuration = configuration;
     }
-
+    
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        int checkIntervalInMinutes = _configuration.GetValue<int>("CheckIntervalInMinutes", 10);
+        int delayInMilliseconds = checkIntervalInMinutes * 60 * 1000;
+        
         while (!stoppingToken.IsCancellationRequested)
         {
             if (_logger.IsEnabled(LogLevel.Information))
@@ -25,7 +30,7 @@ public class Worker : BackgroundService
                 
                 try
                 {
-                    _dnsUpdaterService.CheckAndUpdateDnsRecordsAsync().Wait();
+                    await _dnsUpdaterService.CheckAndUpdateDnsRecordsAsync();
                 }
                 catch (Exception ex)
                 {
@@ -33,7 +38,7 @@ public class Worker : BackgroundService
                 }
             }
 
-            await Task.Delay(100000, stoppingToken);
+            await Task.Delay(delayInMilliseconds, stoppingToken);
         }
     }
 }
